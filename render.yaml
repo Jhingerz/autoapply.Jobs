@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: autopilot-career-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run prisma:generate && npm --workspace=apps/api run build
+    startCommand: npm run prisma:push && npm run prisma:seed && npm --workspace=apps/api run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: ENCRYPTION_KEY_HEX
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: APP_OWNER_PASSWORD
+        sync: false
+      - key: SEED_USER_EMAIL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GITHUB_DISPATCH_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: Jhingerz/autoapply.Jobs
+
+  - type: web
+    name: autopilot-career-web
+    runtime: static
+    buildCommand: npm ci --include=dev && npm --workspace=apps/web run build
+    staticPublishPath: apps/web/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        sync: false

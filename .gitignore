@@ -1,0 +1,9 @@
+node_modules
+dist
+apps/*/dist
+storage
+.env
+*.log
+unpack.cjs
+bundle1.txt
+bundle2.txt

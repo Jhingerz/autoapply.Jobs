@@ -1,0 +1,30 @@
+name: Autopilot Career AI - Daily 7AM IST Run
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-job-hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci --include=dev
+      - run: npm run prisma:generate
+      - run: npx playwright install chromium --with-deps
+      - name: Execute Daily Autonomous Job Pipeline
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ENCRYPTION_KEY_HEX: ${{ secrets.ENCRYPTION_KEY_HEX }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SEED_USER_EMAIL: ${{ secrets.SEED_USER_EMAIL }}
+          APP_OWNER_PASSWORD: ${{ secrets.APP_OWNER_PASSWORD }}
+          STORAGE_DIR: "./storage"
+        run: npm --workspace=apps/api run run:daily
