@@ -3,7 +3,7 @@ import crypto from "crypto";
 import multer from "multer";
 import path from "path";
 import { z } from "zod";
-import { prisma } from "../lib/prisma";
+import { Prisma } from "@prisma/client"; import { prisma } from "../lib/prisma";
 import { requireAuth, AuthedRequest, signOwnerToken } from "../middleware/auth";
 import { decryptJson, encryptJson } from "../lib/crypto";
 import { parseResumeBuffer } from "../profile/resumeParser";
@@ -55,7 +55,7 @@ apiRouter.put("/profile", requireAuth, async (req: AuthedRequest, res) => {
   const b = req.body;
   const updated = await prisma.candidateProfile.update({
     where: { userId: req.userId! },
-    data: { yearsExperience: b.yearsExperience, domains: b.domains, platforms: b.platforms, verifiedAchievements: b.verifiedAchievements, preferredTitles: b.preferredTitles, approvedLocations: b.approvedLocations, linkedinUrl: b.linkedinUrl, portfolioUrl: b.portfolioUrl, encryptedPii: b.pii ? encryptJson(b.pii) : undefined, encryptedWorkDetails: b.workDetails ? encryptJson(b.workDetails) : undefined, encryptedCompAndAuth: b.compAndAuth ? encryptJson(b.compAndAuth) : undefined, pendingExtraction: b.clearPendingExtraction ? null : undefined },
+    data: { yearsExperience: b.yearsExperience, domains: b.domains, platforms: b.platforms, verifiedAchievements: b.verifiedAchievements, preferredTitles: b.preferredTitles, approvedLocations: b.approvedLocations, linkedinUrl: b.linkedinUrl, portfolioUrl: b.portfolioUrl, encryptedPii: b.pii ? encryptJson(b.pii) : undefined, encryptedWorkDetails: b.workDetails ? encryptJson(b.workDetails) : undefined, encryptedCompAndAuth: b.compAndAuth ? encryptJson(b.compAndAuth) : undefined, pendingExtraction: b.clearPendingExtraction ? Prisma.DbNull : undefined },
   });
   await logAudit(req.userId!, "PROFILE_UPDATED", "CandidateProfile", updated.id);
   res.json({ ok: true });
@@ -107,3 +107,4 @@ apiRouter.put("/automation/settings", requireAuth, async (req: AuthedRequest, re
 apiRouter.get("/notifications", requireAuth, async (req: AuthedRequest, res) => res.json(await prisma.notification.findMany({ where: { userId: req.userId! }, orderBy: { createdAt: "desc" }, take: 50 })));
 apiRouter.get("/audit-logs", requireAuth, async (req: AuthedRequest, res) => res.json(await prisma.auditLog.findMany({ where: { userId: req.userId! }, orderBy: { createdAt: "desc" }, take: 100 })));
 apiRouter.get("/privacy/export", requireAuth, async (req: AuthedRequest, res) => res.json(await prisma.user.findUnique({ where: { id: req.userId! }, include: { profile: true, applications: true, jobs: true, auditLogs: true } })));
+
